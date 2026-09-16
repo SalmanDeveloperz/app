@@ -1,0 +1,28 @@
+# Render "Blueprint" — connect this repo at https://dashboard.render.com/blueprints
+# and Render will read this file to provision both services on the free tier.
+#
+# Free-tier limits worth knowing (Sept 2026, verify current values at render.com/pricing):
+# - Web service spins down after inactivity and cold-starts on the next request.
+# - Free Postgres instances expire after a fixed number of days and cap storage/rows.
+# These are fine for a demo or personal project, not for real concurrent load.
+
+services:
+  - type: web
+    name: todo-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: todo-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: "*"
+
+databases:
+  - name: todo-db
+    plan: free
+    postgresMajorVersion: 16
